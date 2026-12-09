@@ -5,25 +5,19 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public class Conexion {
-    
-    private static final String DATABASE = "rednova_db";
-    // Configuración optimizada para MySQL con codificación y permisos activos
-    private static final String URL = "jdbc:mysql://localhost:3306/" + DATABASE + "?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
-    private static final String USER = "admin_rednova"; // <-- El usuario nuevo
-    private static final String PASSWORD = "david2504"; // <-- Tu contraseña
 
-    public static Connection conectar() {
-        Connection cn = null;
+    private static final String DATABASE = "RedNova";
+    private static final String URL = "jdbc:sqlserver://localhost:1433;databaseName=" + DATABASE
+            + ";encrypt=true;trustServerCertificate=true;";
+    private static final String USER = "sa"; // Cambia por tu usuario de SQL Server si usas otro
+    private static final String PASSWORD = "RedNova#123"; // <-- Pon aquí tu contraseña de SQL Server
+
+    public static Connection conectar() throws SQLException {
         try {
-            // Registrar el driver de comunicación
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            cn = DriverManager.getConnection(URL, USER, PASSWORD);
-            System.out.println("¡Conexion exitosa a la base de datos de RedNova!");
+            Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
         } catch (ClassNotFoundException e) {
-            System.err.println("Error: No se encontro el driver de MySQL. " + e.getMessage());
-        } catch (SQLException e) {
-            System.err.println("Error de conexion: Revisa si el servidor MySQL esta activo o si la contraseña es correcta. " + e.getMessage());
+            throw new SQLException("No se encontró el driver JDBC de SQL Server: " + e.getMessage());
         }
-        return cn;
+        return DriverManager.getConnection(URL, USER, PASSWORD);
     }
 }

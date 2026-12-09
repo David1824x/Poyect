@@ -1,8 +1,8 @@
 module com.rednova.rednovaapp {
     requires javafx.controls;
-    requires javafx.graphics; // <--- ESTO ES LO QUE TE FALTABA PARA EL ERROR DE APPLICATION
+    requires javafx.graphics;
     requires java.sql;
-    
-    // Exportamos el paquete principal para que JavaFX pueda iniciarlo
+
+    opens com.rednova.model to javafx.base;
     exports com.rednova.rednovaapp;
 }

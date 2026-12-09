@@ -1,107 +1,61 @@
 package com.rednova.rednovaapp;
 
-import com.rednova.controller.*;
+import com.rednova.controller.VentanaDetalleVenta;
+import com.rednova.controller.VentanaVistaProcedimiento;
 import javafx.application.Application;
-import javafx.geometry.*;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
-import javafx.scene.layout.*;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 public class App extends Application {
-    
-    private final String styleFondo = "-fx-background-color: #121214;"; // Ajustado al fondo Dark Premium
-    private final String styleBtnNormal = "-fx-background-color: #1A1A1E; -fx-text-fill: white; -fx-border-color: #3F3F46; -fx-border-radius: 8; -fx-background-radius: 8; -fx-font-weight: bold; -fx-cursor: hand; -fx-font-size: 13px;";
-    private final String styleBtnHover = "-fx-background-color: #26262B; -fx-text-fill: white; -fx-border-color: #C3073F; -fx-border-radius: 8; -fx-background-radius: 8; -fx-font-weight: bold; -fx-cursor: hand; -fx-font-size: 13px;";
+
+    private final String styleFondo = "-fx-background-color: #1A1A1D;";
+    private final String styleBtn = "-fx-background-color: #2F3136; -fx-text-fill: white; "
+            + "-fx-border-color: #C3073F; -fx-border-width: 2; -fx-border-radius: 10; "
+            + "-fx-background-radius: 10; -fx-font-size: 14px; -fx-font-weight: bold; -fx-cursor: hand;";
 
     @Override
     public void start(Stage stage) {
-        VBox root = new VBox(30);
+        VBox root = new VBox(25);
         root.setStyle(styleFondo);
         root.setAlignment(Pos.CENTER);
-        root.setPadding(new Insets(40, 20, 40, 20));
 
-        VBox headerBox = new VBox(4);
-        headerBox.setAlignment(Pos.CENTER);
-        Label lblTitle = new Label("REDNOVA OS");
-        lblTitle.setFont(Font.font("Segoe UI", FontWeight.BOLD, 32));
-        lblTitle.setStyle("-fx-text-fill: #FFFFFF; -fx-letter-spacing: 2px;");
-        Label lblSubtitle = new Label("CORE DASHBOARD CONTROL");
-        lblSubtitle.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 12));
-        lblSubtitle.setStyle("-fx-text-fill: #C3073F;");
-        headerBox.getChildren().addAll(lblTitle, lblSubtitle);
+        Label lblTitulo = new Label("REDNOVA - SISTEMA DE BASE DE DATOS");
+        lblTitulo.setStyle("-fx-text-fill: #C3073F; -fx-font-size: 24px; -fx-font-weight: bold;");
 
-        //--- CONTENEDOR DIVISOR (IZQUIERDA | DERECHA) ---
-        HBox splitLayout = new HBox(60); //Espaciado amplio entre las dos columnas
-        splitLayout.setAlignment(Pos.CENTER);
+        Label lblSub = new Label("Selecciona el módulo a evaluar");
+        lblSub.setStyle("-fx-text-fill: #CCCCCC; -fx-font-size: 14px;");
 
-        //COLUMNA IZQUIERDA: OPERACIONES (COMPRAS Y RENTAS)
-        VBox leftColumn = new VBox(15);
-        leftColumn.setAlignment(Pos.TOP_CENTER);
+        HBox botones = new HBox(25);
+        botones.setAlignment(Pos.CENTER);
 
-        Label lblLeftSection = new Label("TRANSACCIONES Y SERVICIOS");
-        lblLeftSection.setFont(Font.font("Segoe UI", FontWeight.BOLD, 13));
-        lblLeftSection.setStyle("-fx-text-fill: #A0A0A5; -fx-background-color: #1A1A1E; -fx-padding: 6 12; -fx-background-radius: 4;");
+        Button btnCrud = crearBtn("📋 CRUD DetalleVenta\n(Trigger Inventario)",
+                e -> new VentanaDetalleVenta().mostrar());
 
-        GridPane leftGrid = new GridPane();
-        leftGrid.setHgap(15); leftGrid.setVgap(15); leftGrid.setAlignment(Pos.CENTER);
-        
-        //Botones de salida/flujo comercial
-        leftGrid.add(crearBtn("🛒 Punto de Venta", e -> new VentanaVentas().mostrar()), 0, 0);
-        leftGrid.add(crearBtn("💻 Renta de Equipos", e -> new VentanaRentaEquipos().mostrar()), 1, 0);
-        leftGrid.add(crearBtn("🏢 Renta de Espacios", e -> new VentanaRentaEspacios().mostrar()), 0, 1);
-        leftGrid.add(crearBtn("📈 Reportes Globales", e -> new VentanaReporte().mostrarReporte()), 1, 1);
-        
-        leftColumn.getChildren().addAll(lblLeftSection, leftGrid);
+        Button btnVistaSp = crearBtn("📊 Vista Clientes &\nProcedimiento Venta",
+                e -> new VentanaVistaProcedimiento().mostrar());
 
-        //COLUMNA DERECHA: ADMINISTRACIÓN (ALTA DE DATOS Y CATÁLOGOS)
-        VBox rightColumn = new VBox(15);
-        rightColumn.setAlignment(Pos.TOP_CENTER);
+        botones.getChildren().addAll(btnCrud, btnVistaSp);
+        root.getChildren().addAll(lblTitulo, lblSub, botones);
 
-        Label lblRightSection = new Label("GESTIÓN Y ALTA DE CATÁLOGOS");
-        lblRightSection.setFont(Font.font("Segoe UI", FontWeight.BOLD, 13));
-        lblRightSection.setStyle("-fx-text-fill: #A0A0A5; -fx-background-color: #1A1A1E; -fx-padding: 6 12; -fx-background-radius: 4;");
-
-        GridPane rightGrid = new GridPane();
-        rightGrid.setHgap(15); rightGrid.setVgap(15); rightGrid.setAlignment(Pos.CENTER);
-        
-        //Botones de administración/CRUDs
-        rightGrid.add(crearBtn("👥 Control Usuarios", e -> new VentanaUsuarios().mostrar()), 0, 0);
-        rightGrid.add(crearBtn("📦 Alta de Productos", e -> new VentanaProductos().mostrar()), 1, 0);
-        rightGrid.add(crearBtn("⚙️ Alta Equipos Tech", e -> new VentanaRenta().mostrar()), 0, 1);
-        rightGrid.add(crearBtn("🛠️ Control Coworking", e -> new VentanaCoworking().mostrar()), 1, 1);
-        
-        rightColumn.getChildren().addAll(lblRightSection, rightGrid);
-
-        //--- INTEGRACIÓN AL DISEÑO ---
-        splitLayout.getChildren().addAll(leftColumn, rightColumn);
-        root.getChildren().addAll(headerBox, splitLayout);
-
-        //Configuración de la escena principal
-        Scene scene = new Scene(root, 1050, 550);
-        stage.setScene(scene);
-        stage.setTitle("RedNova OS - Panel de Control Integrado");
-        stage.setMaximized(true);
+        stage.setTitle("RedNova - SQL Server");
+        stage.setScene(new Scene(root, 720, 380));
         stage.show();
     }
 
-    //Método factoría optimizado con listeners de transición visual (Hover effect)
-    private Button crearBtn(String texto, javafx.event.EventHandler<javafx.event.ActionEvent> evento) {
-        Button btn = new Button(texto);
-        btn.setPrefSize(210, 110);
-        btn.setStyle(styleBtnNormal);
-        btn.setOnAction(evento);
-        
-        //Eventos dinámicos del puntero
-        btn.setOnMouseEntered(e -> btn.setStyle(styleBtnHover));
-        btn.setOnMouseExited(e -> btn.setStyle(styleBtnNormal));
-        
-        return btn;
+    private Button crearBtn(String texto, javafx.event.EventHandler<javafx.event.ActionEvent> ev) {
+        Button b = new Button(texto);
+        b.setPrefSize(270, 120);
+        b.setStyle(styleBtn);
+        b.setOnAction(ev);
+        return b;
     }
 
-    public static void main(String[] args) { 
-        launch(args); 
+    public static void main(String[] args) {
+        launch(args);
     }
 }
