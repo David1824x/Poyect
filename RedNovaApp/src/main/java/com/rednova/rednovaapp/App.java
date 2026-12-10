@@ -1,6 +1,6 @@
 package com.rednova.rednovaapp;
 
-import com.rednova.controller.VentanaDetalleVenta;
+import com.rednova.controller.VentanaProducto;
 import com.rednova.controller.VentanaVistaProcedimiento;
 import javafx.application.Application;
 import javafx.geometry.Pos;
@@ -33,8 +33,8 @@ public class App extends Application {
         HBox botones = new HBox(25);
         botones.setAlignment(Pos.CENTER);
 
-        Button btnCrud = crearBtn("📋 CRUD DetalleVenta\n(Trigger Inventario)",
-                e -> new VentanaDetalleVenta().mostrar());
+        Button btnCrud = crearBtn("📦 CRUD Producto\n(Trigger Auditoría)",
+                e -> new VentanaProducto().mostrar());
 
         Button btnVistaSp = crearBtn("📊 Vista Clientes &\nProcedimiento Venta",
                 e -> new VentanaVistaProcedimiento().mostrar());

@@ -18,10 +18,12 @@ public class VentanaVistaProcedimiento {
     private final TableView<ClienteCompraRelevante> tablaVista = new TableView<>();
     private final TableView<TicketVenta> tablaTickets = new TableView<>();
 
-    private final Label lblClienteSeleccionado = new Label("Cliente seleccionado: Todos (haz clic en una fila de la vista)");
+    private final Label lblClienteSeleccionado = new Label("Filtro de cliente: Todos (haz clic en una fila para filtrar)");
+    private final Label lblEstadoTicket = new Label();
     private final TextField txtIdVenta = new TextField();
     private final TextField txtIdProducto = new TextField();
     private final TextField txtCantidad = new TextField();
+    private final Button btnEjecutarSp = new Button("Ejecutar Procedimiento Almacenado");
     private final TextArea txtResultadoSp = new TextArea();
 
     private String filtroClienteActual = null;
@@ -36,7 +38,7 @@ public class VentanaVistaProcedimiento {
 
         // --- SECCIÓN SUPERIOR: VISTA (vistaClientesComprasRelevantes) ---
         HBox barraVista = new HBox(15);
-        Label lblVista = new Label("1. VISTA: vistaClientesComprasRelevantes (Compras > $40.00)");
+        Label lblVista = new Label("VistaClientesComprasRelevantes (Compras > $40.00)");
         lblVista.setStyle("-fx-text-fill: #C3073F; -fx-font-size: 16px; -fx-font-weight: bold;");
 
         Button btnVerTodos = new Button("Mostrar Todos los Tickets");
@@ -44,22 +46,23 @@ public class VentanaVistaProcedimiento {
         btnVerTodos.setOnAction(e -> {
             filtroClienteActual = null;
             tablaVista.getSelectionModel().clearSelection();
-            lblClienteSeleccionado.setText("Cliente seleccionado: Todos");
+            lblClienteSeleccionado.setText("Filtro de cliente: Todos");
             cargarTickets(null);
+            reiniciarFormularioSp();
         });
 
         barraVista.getChildren().addAll(lblVista, btnVerTodos);
 
         configurarTablaVista();
-        tablaVista.setPrefHeight(200);
+        tablaVista.setPrefHeight(195);
 
-        // --- SECCIÓN INFERIOR: PROCEDIMIENTO ALMACENADO CONECTADO ---
+        // --- SECCIÓN INFERIOR: PROCEDIMIENTO ALMACENADO ---
         HBox seccionInferior = new HBox(15);
         VBox.setVgrow(seccionInferior, Priority.ALWAYS);
 
-        // Izquierda: Parámetros y ejecución de sp_AgregarProductoVenta
+        // Izquierda: Parámetros de sp_AgregarProductoVenta
         VBox panelSp = new VBox(8);
-        panelSp.setPrefWidth(360);
+        panelSp.setPrefWidth(380);
         panelSp.setPadding(new Insets(12));
         panelSp.setStyle("-fx-background-color: #2F3136; -fx-background-radius: 8;");
 
@@ -68,36 +71,37 @@ public class VentanaVistaProcedimiento {
 
         lblClienteSeleccionado.setStyle("-fx-text-fill: #CCCCCC; -fx-font-size: 12px;");
 
-        txtIdVenta.setPromptText("@idVenta (se llena al elegir cliente/ticket)");
-        txtIdProducto.setPromptText("@idProducto (ej. 1=Bebida, 2=Papas, 5=Agua)");
-        txtCantidad.setPromptText("@cantidad (ej. 2)");
+        lblEstadoTicket.setMaxWidth(Double.MAX_VALUE);
+        lblEstadoTicket.setWrapText(true);
+        lblEstadoTicket.setPadding(new Insets(5, 8, 5, 8));
 
-        Button btnEjecutarSp = new Button("Ejecutar Procedimiento Almacenado");
+        // idVenta nunca se puede editar manualmente
+        txtIdVenta.setPromptText("Selecciona el último ticket en la tabla");
+        txtIdVenta.setEditable(false);
+        txtIdVenta.setDisable(true);
+
+        txtIdProducto.setPromptText("idProducto (ej. 1=Bebida, 2=Papas, 5=Agua)");
+        txtCantidad.setPromptText("cantidad (ej. 2)");
+
         btnEjecutarSp.setMaxWidth(Double.MAX_VALUE);
         btnEjecutarSp.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;");
         btnEjecutarSp.setOnAction(e -> ejecutarProcedimiento());
 
-        Label lblSalida = new Label("Respuesta de SQL Server:");
-        lblSalida.setStyle("-fx-text-fill: #DDDDDD; -fx-font-size: 12px;");
-
-        txtResultadoSp.setEditable(false);
-        txtResultadoSp.setWrapText(true);
-        txtResultadoSp.setPrefHeight(95);
-        txtResultadoSp.setPromptText("Aquí aparecerá el mensaje devuelto por sp_AgregarProductoVenta...");
-
         panelSp.getChildren().addAll(
-                lblSp, lblClienteSeleccionado,
-                etiqueta("Parámetro @idVenta:"), txtIdVenta,
-                etiqueta("Parámetro @idProducto:"), txtIdProducto,
-                etiqueta("Parámetro @cantidad:"), txtCantidad,
-                btnEjecutarSp, lblSalida, txtResultadoSp
+                lblSp,
+                lblClienteSeleccionado,
+                lblEstadoTicket,
+                etiqueta("idVenta (bloqueado):"), txtIdVenta,
+                etiqueta("idProducto:"), txtIdProducto,
+                etiqueta("cantidad:"), txtCantidad,
+                btnEjecutarSp
         );
 
-        // Derecha: Tickets del cliente (evidencia del cambio en Venta tras ejecutar el SP)
+        // Derecha: Tickets del cliente
         VBox panelTickets = new VBox(8);
         HBox.setHgrow(panelTickets, Priority.ALWAYS);
 
-        Label lblTickets = new Label("Tickets en Tabla Venta (clic para seleccionar @idVenta):");
+        Label lblTickets = new Label("Tickets en Tabla Venta (seleccione el ticket actual activo del cliente para habilitar caja):");
         lblTickets.setStyle("-fx-text-fill: white; -fx-font-weight: bold;");
 
         configurarTablaTickets();
@@ -110,8 +114,9 @@ public class VentanaVistaProcedimiento {
 
         cargarVista();
         cargarTickets(null);
+        reiniciarFormularioSp();
 
-        stage.setScene(new Scene(root, 1020, 620));
+        stage.setScene(new Scene(root, 1050, 640));
         stage.show();
     }
 
@@ -134,12 +139,13 @@ public class VentanaVistaProcedimiento {
         tablaVista.getColumns().addAll(colControl, colNombre, colTipo, colVisitas, colGastado);
         tablaVista.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-        // Conexión Vista -> Procedimiento: al elegir un cliente en la vista, carga sus tickets y prepara @idVenta
+        // Al seleccionar un cliente en la vista, solo filtra los tickets y deja bloqueado el formulario
         tablaVista.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, sel) -> {
             if (sel != null) {
                 filtroClienteActual = sel.getNumeroControl();
-                lblClienteSeleccionado.setText("Cliente: " + sel.getNombreCompleto() + " (" + filtroClienteActual + ")");
+                lblClienteSeleccionado.setText("Filtro de cliente: " + sel.getNombreCompleto() + " (" + filtroClienteActual + ")");
                 cargarTickets(filtroClienteActual);
+                reiniciarFormularioSp();
             }
         });
     }
@@ -163,19 +169,68 @@ public class VentanaVistaProcedimiento {
         TableColumn<TicketVenta, String> colMetodo = new TableColumn<>("Método Pago");
         colMetodo.setCellValueFactory(new PropertyValueFactory<>("metodoPago"));
 
-        tablaTickets.getColumns().addAll(colId, colCliente, colFecha, colSub, colTotal, colMetodo);
+        TableColumn<TicketVenta, String> colEstatus = new TableColumn<>("Estado Caja");
+        colEstatus.setCellValueFactory(new PropertyValueFactory<>("estatusTicket"));
+
+        tablaTickets.getColumns().addAll(colId, colCliente, colFecha, colSub, colTotal, colMetodo, colEstatus);
         tablaTickets.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
+        // CONDICIÓN CLAVE: Solo activa los campos si el ticket seleccionado es el máximo del cliente
         tablaTickets.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, sel) -> {
-            if (sel != null) {
+            if (sel == null) {
+                reiniciarFormularioSp();
+                return;
+            }
+
+            if (sel.esUltimoTicketCliente()) {
                 txtIdVenta.setText(String.valueOf(sel.getIdVenta()));
+                txtIdProducto.setDisable(false);
+                txtCantidad.setDisable(false);
+                btnEjecutarSp.setDisable(false);
+
+                lblEstadoTicket.setText("✔ Ticket #" + sel.getIdVenta() + " habilitado (última venta de " + sel.getNumeroControlCliente() + ")");
+                lblEstadoTicket.setStyle("-fx-background-color: #1e8449; -fx-text-fill: white; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 4;");
+            } else {
+                txtIdVenta.clear();
+                txtIdProducto.clear();
+                txtCantidad.clear();
+                txtIdProducto.setDisable(true);
+                txtCantidad.setDisable(true);
+                btnEjecutarSp.setDisable(true);
+
+                lblEstadoTicket.setText("⛔ Ticket #" + sel.getIdVenta() + " bloqueado (histórico). Último de "
+                        + sel.getNumeroControlCliente() + ": #" + sel.getMaxIdVentaCliente());
+                lblEstadoTicket.setStyle("-fx-background-color: #922b21; -fx-text-fill: white; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 4;");
             }
         });
+    }
+
+    private void reiniciarFormularioSp() {
+        tablaTickets.getSelectionModel().clearSelection();
+        txtIdVenta.clear();
+        txtIdProducto.clear();
+        txtCantidad.clear();
+
+        txtIdVenta.setDisable(true);
+        txtIdProducto.setDisable(true);
+        txtCantidad.setDisable(true);
+        btnEjecutarSp.setDisable(true);
+
+        lblEstadoTicket.setText("Selecciona en la tabla el último ticket(ticket activo) de un cliente para activar los campos.");
+        lblEstadoTicket.setStyle("-fx-background-color: #34495e; -fx-text-fill: #ECF0F1; -fx-font-size: 11px; -fx-background-radius: 4;");
     }
 
     private void cargarVista() {
         try {
             tablaVista.setItems(FXCollections.observableArrayList(dao.consultarVistaClientes()));
+            if (filtroClienteActual != null) {
+                for (ClienteCompraRelevante c : tablaVista.getItems()) {
+                    if (c.getNumeroControl().equals(filtroClienteActual)) {
+                        tablaVista.getSelectionModel().select(c);
+                        break;
+                    }
+                }
+            }
         } catch (Exception ex) {
             mostrarAlerta(Alert.AlertType.ERROR, "Error en Vista", ex.getMessage());
         }
@@ -185,9 +240,6 @@ public class VentanaVistaProcedimiento {
         try {
             List<TicketVenta> tickets = dao.listarTickets(numeroControl);
             tablaTickets.setItems(FXCollections.observableArrayList(tickets));
-            if (!tickets.isEmpty()) {
-                txtIdVenta.setText(String.valueOf(tickets.get(0).getIdVenta()));
-            }
         } catch (Exception ex) {
             mostrarAlerta(Alert.AlertType.ERROR, "Error al cargar tickets", ex.getMessage());
         }
@@ -195,21 +247,37 @@ public class VentanaVistaProcedimiento {
 
     private void ejecutarProcedimiento() {
         try {
-            int idVenta = Integer.parseInt(txtIdVenta.getText().trim());
+            TicketVenta seleccionado = tablaTickets.getSelectionModel().getSelectedItem();
+            if (seleccionado == null || !seleccionado.esUltimoTicketCliente()) {
+                mostrarAlerta(Alert.AlertType.WARNING, "Ticket no válido",
+                        "Debes seleccionar en la tabla el último ticket generado del cliente.");
+                return;
+            }
+
+            int idVenta = seleccionado.getIdVenta();
             int idProducto = Integer.parseInt(txtIdProducto.getText().trim());
             int cantidad = Integer.parseInt(txtCantidad.getText().trim());
 
             String respuestaSql = dao.ejecutarAgregarProductoVenta(idVenta, idProducto, cantidad);
             txtResultadoSp.setText(respuestaSql);
 
-            // Refrescamos tanto la vista superior como los tickets para ver el impacto inmediato
+            // Refrescamos vista y tickets, y volvemos a seleccionar el ticket activo para ver el nuevo total
             cargarVista();
             cargarTickets(filtroClienteActual);
-            txtIdVenta.setText(String.valueOf(idVenta));
+            for (TicketVenta t : tablaTickets.getItems()) {
+                if (t.getIdVenta() == idVenta) {
+                    tablaTickets.getSelectionModel().select(t);
+                    break;
+                }
+            }
 
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Resultado del Procedimiento", respuestaSql);
+            if (respuestaSql.startsWith("Error") || respuestaSql.startsWith("Stock insuficiente")) {
+                mostrarAlerta(Alert.AlertType.WARNING, "Validación de SQL Server", respuestaSql);
+            } else {
+                mostrarAlerta(Alert.AlertType.INFORMATION, "Resultado del Procedimiento", respuestaSql);
+            }
         } catch (NumberFormatException nfe) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Datos inválidos", "Ingresa valores numéricos enteros en @idVenta, @idProducto y @cantidad.");
+            mostrarAlerta(Alert.AlertType.WARNING, "Datos inválidos", "Ingresa valores numéricos enteros en idProducto y cantidad.");
         } catch (Exception ex) {
             mostrarAlerta(Alert.AlertType.ERROR, "Error en SQL Server", ex.getMessage());
         }
@@ -226,6 +294,8 @@ public class VentanaVistaProcedimiento {
         alert.setTitle(titulo);
         alert.setHeaderText(null);
         alert.setContentText(mensaje);
+        alert.setHeight(700);
+        alert.setWidth(700);
         alert.showAndWait();
     }
 }
